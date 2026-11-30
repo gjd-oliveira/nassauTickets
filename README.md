@@ -62,8 +62,9 @@ O trabalho de desenvolvimento deve ocorrer na branch `dev`; a integração para 
 
 | Nome | Matrícula | Papel |
 |---|---|---|
-| A preencher | A preencher | Scrum Master |
-| A preencher | A preencher | Desenvolvedor |
-| A preencher | A preencher | Desenvolvedor |
-| A preencher | A preencher | Testador |
-| A preencher | A preencher | Documentador |
+| Gilberto José de Oliveira Neto | 01887182 | Scrum Master e Dev Back-end |
+| Wilton Ferreira Costa Neto | 01904543 | Dev Back-end |
+| Emmanuel Matheus Dias da Silva Freitas | 01893101 | Dev Front-end |
+| Guilherme Marques Pereira da Silva | 01893731 | Dev Front-end |
+| Eduardo Lucas Dias da Silva | 01530885 | Documentador |
+| Higor da Silva Dantas | 01909267 | Tester |
