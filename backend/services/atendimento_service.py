@@ -52,7 +52,10 @@ def obter_tipo_senha(senha):
         SE-003 -> SE
     """
 
-    return senha[:2]
+    parts = senha.split("-")
+    if len(parts) > 1 and parts[0].isdigit():
+        return parts[1][:2]
+    return parts[0][:2]
 
 
 def encontrar_senha(fila, numero):
@@ -107,24 +110,17 @@ def chamar_proxima(fila, ultima_chamada):
     if not fila:
         return None
 
-    if ultima_chamada is None:
-        tipos_permitidos = ["SP"]
-
-    elif ultima_chamada == "SP":
-        tipos_permitidos = ["SE", "SG"]
-
+    if ultima_chamada == "SP":
+        tipos_permitidos = ["SE", "SG", "SP"]
     else:
-        tipos_permitidos = ["SP"]
+        tipos_permitidos = ["SP", "SE", "SG"]
 
-    for senha in fila:
-
-        if senha["estado"] != AGUARDANDO:
-            continue
-
-        tipo = obter_tipo_senha(senha["numero"])
-
-        if tipo in tipos_permitidos:
-            return senha
+    for tipo_permitido in tipos_permitidos:
+        for senha in fila:
+            if senha["estado"] != AGUARDANDO:
+                continue
+            if obter_tipo_senha(senha["numero"]) == tipo_permitido:
+                return senha
 
     return None
 

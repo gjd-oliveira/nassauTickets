@@ -72,6 +72,28 @@ def test_se_houver_sg_e_se_deve_aceitar_qualquer_um_deles():
     assert resultado["numero"] in ["SE-002", "SG-003"]
 
 
+def test_deve_priorizar_se_quando_sp_nao_estiver_na_fila():
+    fila = [
+        criar_senha("SG-001"),
+        criar_senha("SE-002")
+    ]
+
+    resultado = chamar_proxima(fila, None)
+
+    assert resultado["numero"] == "SE-002"
+
+
+def test_depois_de_sp_deve_priorizar_se_antes_de_sg():
+    fila = [
+        criar_senha("SG-001"),
+        criar_senha("SE-002")
+    ]
+
+    resultado = chamar_proxima(fila, "SP")
+
+    assert resultado["numero"] == "SE-002"
+
+
 def test_deve_retornar_none_se_a_fila_estiver_vazia():
     fila = []
 

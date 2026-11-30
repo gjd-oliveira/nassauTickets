@@ -19,8 +19,24 @@ CREATE TABLE IF NOT EXISTS senhas (
     id INT AUTO_INCREMENT PRIMARY KEY,
     numero_senha VARCHAR(20) NOT NULL UNIQUE,
     tipo ENUM('SP', 'SG', 'SE') NOT NULL,
-    estado_atual ENUM('Emitida', 'Chamada', 'Em Atendimento', 'Concluída', 'Cancelada') NOT NULL DEFAULT 'Emitida',
+    estado_atual ENUM(
+        'Emitida',
+        'Aguardando',
+        'Chamada',
+        'Chamada Novamente',
+        'Em Atendimento',
+        'Concluída',
+        'Não Compareceu',
+        'Cancelada'
+    ) NOT NULL DEFAULT 'Emitida',
     data_hora_emissao DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS sequencias_senhas (
+    data_emissao DATE NOT NULL,
+    tipo ENUM('SP', 'SG', 'SE') NOT NULL,
+    ultima_sequencia SMALLINT UNSIGNED NOT NULL DEFAULT 0,
+    PRIMARY KEY (data_emissao, tipo)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 CREATE TABLE IF NOT EXISTS atendimentos (

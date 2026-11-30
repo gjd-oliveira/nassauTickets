@@ -17,7 +17,7 @@
 # Modelo de senha.
 # -------------------------------------------------------------------------
 
-from sqlalchemy import Column, Integer, String, DateTime, Enum, text
+from sqlalchemy import Column, Date, Integer, String, DateTime, Enum, text
 from sqlalchemy.orm import relationship
 import enum
 from backend.database.connection import Base
@@ -29,9 +29,12 @@ class TipoSenha(enum.Enum):
 
 class EstadoSenha(enum.Enum):
     EMITIDA = "Emitida"
+    AGUARDANDO = "Aguardando"
     CHAMADA = "Chamada"
+    CHAMADA_NOVAMENTE = "Chamada Novamente"
     EM_ATENDIMENTO = "Em Atendimento"
     CONCLUIDA = "Concluída"
+    NAO_COMPARECEU = "Não Compareceu"
     CANCELADA = "Cancelada"
 
 class Senha(Base):
@@ -60,3 +63,11 @@ class Senha(Base):
 
     def __repr__(self):
         return f"<Senha(numero='{self.numero_senha}', tipo='{self.tipo.value}', estado='{self.estado_atual.value}')>"
+
+
+class SequenciaSenha(Base):
+    __tablename__ = "sequencias_senhas"
+
+    data_emissao = Column(Date, primary_key=True)
+    tipo = Column(Enum(TipoSenha), primary_key=True)
+    ultima_sequencia = Column(Integer, nullable=False, default=0)

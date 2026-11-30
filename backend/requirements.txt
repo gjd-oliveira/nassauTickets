@@ -1,0 +1,5 @@
+fastapi>=0.110,<1
+uvicorn[standard]>=0.27,<1
+SQLAlchemy>=2,<3
+PyMySQL>=1.1,<2
+python-dotenv>=1,<2
