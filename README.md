@@ -2,7 +2,7 @@
 
 Sistema Web de Controle de Atendimento para um Laboratório de Análises Clínicas.
 
-#Vídeo de apresentação 
+Vídeo de apresentação 
 
 https://github.com/user-attachments/assets/4c6283a0-a680-4c7c-bc40-ad14c8cae11d
 
