@@ -2,6 +2,8 @@
 
 Sistema web para controle de atendimento de um laboratório de análises clínicas. A aplicação emite senhas prioritárias, gerais e para retirada de exames; organiza as chamadas, acompanha o atendimento e registra indicadores e auditoria.
 
+https://github.com/user-attachments/assets/67199366-a38b-48ca-b26f-2276a1ed270a
+
 ## Tecnologias e arquitetura
 
 - **Frontend:** React 19 e Vite; comunica-se com a API por HTTP/JSON.
