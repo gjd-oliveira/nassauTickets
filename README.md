@@ -1,201 +1,70 @@
 # nassauTickets
 
-Sistema Web de Controle de Atendimento para um Laboratório de Análises Clínicas.
+Sistema web para controle de atendimento de um laboratório de análises clínicas. A aplicação emite senhas prioritárias, gerais e para retirada de exames; organiza as chamadas, acompanha o atendimento e registra indicadores e auditoria.
 
-Vídeo de apresentação 
+## Tecnologias e arquitetura
 
-https://github.com/user-attachments/assets/4c6283a0-a680-4c7c-bc40-ad14c8cae11d
+- **Frontend:** React 19 e Vite; comunica-se com a API por HTTP/JSON.
+- **Backend:** Python 3.10+ com FastAPI e SQLAlchemy.
+- **Banco de dados:** MySQL 8.0.
+- **Fluxo:** totem → API → fila persistida no MySQL; atendente autenticado chama e encerra senhas; painel público consulta as cinco últimas chamadas.
+- A ordem de atendimento alterna entre SP e SE/SG, priorizando SE quando as duas filas não prioritárias estão disponíveis. O banco bloqueia registros da fila durante a seleção e mantém contadores diários por tipo para evitar chamadas e números duplicados em concorrência.
 
-## Descrição
+## Requisitos
 
-O **nassauTickets** é uma aplicação Web destinada ao gerenciamento do atendimento em um Laboratório de Análises Clínicas. O sistema organiza a emissão de senhas, a fila de atendimento, a chamada de clientes, o registro dos atendimentos e a consulta de informações gerenciais.
+- Node.js LTS e npm.
+- Python 3.10 ou superior.
+- MySQL 8.0.
 
-O projeto foi estruturado para separar frontend, backend e documentação, facilitando o desenvolvimento, a manutenção e a evolução da aplicação.
+## Configuração do banco e da API
 
-## Objetivo
+1. Crie o banco `sistema_atendimento` no MySQL e aplique `backend/migrations/001_setup_sistema.sql`. Para bancos criados antes da atualização das regras de estados, aplique também `backend/migrations/002_atualiza_estados_e_sequencias.sql`.
+2. Copie `.env.example` para `.env` na raiz. Informe os dados do MySQL e gere `JWT_SECRET` com `python -c "import secrets; print(secrets.token_urlsafe(48))"`. Não versione o `.env`.
+3. Configure `INITIAL_ADMIN_NAME`, `INITIAL_ADMIN_LOGIN` e `INITIAL_ADMIN_PASSWORD` para criar o primeiro gestor quando a tabela de usuários estiver vazia. A criação é feita na inicialização; remova ou altere a senha após configurar a conta.
+4. Instale e execute a API a partir da raiz:
 
-Desenvolver uma solução capaz de:
+   ```powershell
+   python -m venv .venv
+   .\.venv\Scripts\Activate.ps1
+   pip install -r backend\requirements.txt
+   uvicorn backend.main:app --reload
+   ```
 
-- emitir senhas de atendimento;
-- organizar a fila conforme as prioridades definidas para o serviço;
-- permitir a chamada e o atendimento das senhas;
-- registrar os dados dos atendimentos;
-- disponibilizar um painel com as chamadas realizadas;
-- permitir a consulta de relatórios;
-- registrar informações necessárias para auditoria;
-- tratar situações de ausência e chamadas novamente;
-- manter uma organização adequada entre frontend, backend e artefatos de documentação.
+   A documentação interativa fica em `http://localhost:8000/docs`; a verificação de conexão com o banco fica em `http://localhost:8000/api/health`.
+
+## Configuração e execução do frontend
+
+```powershell
+cd frontend
+Copy-Item .env.example .env
+npm install
+npm run dev
+```
+
+O Vite inicia em `http://localhost:5173`. Ajuste `VITE_API_URL` em `frontend/.env` se a API estiver em outro endereço. O backend permite por padrão as origens locais do Vite; configure `FRONTEND_ORIGINS` no `.env` para outros endereços.
+
+## Funcionalidades integradas
+
+- Emissão anônima de senhas com sequência diária por tipo (`YYMMDD-PPNNN`, por exemplo `261130-SP001`, onde `PP` é SP/SG/SE e `NNN` é a sequência de três dígitos).
+- Login do atendente/gestor, chamada da próxima senha, chamada novamente com anúncio de “Última chamada”, início e finalização do atendimento.
+- Painel público com as cinco últimas chamadas, guichê e atualização automática.
+- Relatórios diários e mensais com contagens por tipo, tempos médios, detalhamento e auditoria.
+- A taxa real de não comparecimento (por volta de 5%, conforme o uso) fica mensurável nos relatórios; uma senha só recebe esse estado depois da segunda chamada sem atendimento.
+- A API descarta automaticamente as senhas ainda aguardando atendimento às 17h; a emissão funciona entre 7h e 17h. Os horários usam o fuso local do servidor.
+
+## Desenvolvimento
+
+O frontend pode ser verificado com `npm run lint` e `npm run build` no diretório `frontend`. Os testes de regras de fila ficam em `backend/tests` e podem ser executados com `python -m pytest backend\tests`.
+
+O trabalho de desenvolvimento deve ocorrer na branch `dev`; a integração para entrega é feita por merge em `main`.
 
 ## Membros
 
 | Nome | Matrícula | Papel |
-|---|---:|---|
+|---|---|---|
 | Gilberto José de Oliveira Neto | 01887182 | Scrum Master e Dev Back-end |
 | Wilton Ferreira Costa Neto | 01904543 | Dev Back-end |
 | Emmanuel Matheus Dias da Silva Freitas | 01893101 | Dev Front-end |
 | Guilherme Marques Pereira da Silva | 01893731 | Dev Front-end |
 | Eduardo Lucas Dias da Silva | 01530885 | Documentador |
 | Higor da Silva Dantas | 01909267 | Tester |
-
-
-## Tipos de senha
-
-| Sigla | Tipo |
-|---|---|
-| SP | Senha Prioritária |
-| SG | Senha Geral |
-| SE | Senha para retirada de Exames |
-
-## Arquitetura
-
-O projeto está organizado em três áreas principais:
-
-```text
-nassauTickets/
-├── backend/
-├── docs/
-│   ├── branding/
-│   ├── mer/
-│   ├── mockups/
-│   ├── models/
-│   │   └── uml/
-│   └── requirements/
-├── frontend/
-├── .gitignore
-├── LICENSE
-└── README.md
-```
-
-### Frontend
-
-O frontend é desenvolvido com **React** e concentra as telas e componentes responsáveis pela interação com os usuários.
-
-### Backend
-
-O backend é responsável pelas regras de negócio, autenticação, comunicação com o banco de dados, controle das filas, atendimentos, relatórios e auditoria.
-
-### Banco de dados
-
-O projeto utiliza **MySQL** como tecnologia prevista para persistência dos dados.
-
-## Tecnologias utilizadas
-
-- React
-- Python
-- MySQL
-- Dbeaver
-- SQLAlchemy
-- Git
-- GitHub
-
-## Funcionalidades
-
-### Emissão de senha
-
-O cliente poderá emitir uma senha por meio do totem, sem necessidade de cadastro ou login.
-
-### Fila de atendimento
-
-O sistema controla a fila e seleciona a próxima senha de acordo com as regras de prioridade estabelecidas para o atendimento.
-
-### Chamada
-
-O atendente poderá chamar a próxima senha, realizar uma nova chamada quando necessário e iniciar o atendimento.
-
-### Atendimento
-
-O sistema registra o início e o encerramento do atendimento, associando as informações necessárias ao atendente e ao guichê.
-
-### Painel
-
-O painel apresenta as chamadas realizadas e permite que o cliente identifique a senha chamada e o guichê correspondente.
-
-### Relatórios
-
-O sistema contempla informações para relatórios de:
-
-- senhas emitidas;
-- senhas atendidas;
-- senhas por prioridade;
-- atendimentos;
-- tempo médio de atendimento;
-- auditoria.
-
-### Autenticação
-
-O atendente utiliza login para acessar as funções destinadas ao atendimento. O perfil de gestor corresponde a permissões adicionais do atendente.
-
-## Estados da senha
-
-A senha poderá percorrer os seguintes estados:
-
-```text
-EMITIDA
-   ↓
-AGUARDANDO
-   ↓
-CHAMADA
-   ↓
-CHAMADA_NOVAMENTE
-   ↓
-EM_ATENDIMENTO
-   ↓
-ATENDIDA
-```
-
-Quando o cliente não comparecer após as chamadas previstas, a senha poderá assumir o estado:
-
-```text
-NÃO_COMPARECEU
-```
-
-## Instalação
-
-### Pré-requisitos
-
-Instale previamente:
-
-- Node.js;
-- npm;
-- MySQL;
-- Git.
-
-### Clonar o projeto
-
-```bash
-git clone [URL_DO_REPOSITORIO]
-cd nassauTickets
-```
-
-### Frontend
-
-```bash
-cd frontend
-npm install
-npm run dev
-```
-
-### Backend
-
-```bash
-cd backend
-[COMANDO_DE_INSTALACAO]
-[COMANDO_DE_EXECUCAO]
-```
-
-## Branches
-
-O projeto utiliza, no mínimo, as branches:
-
-- `main`: versão principal do projeto;
-- `dev`: desenvolvimento e integração das alterações.
-
-## Licença
-
-Este projeto utiliza a licença MIT.
-
-## Instituição
-
-**UNINASSAU – Olinda**
-
-**Professor:** João Ferreira
