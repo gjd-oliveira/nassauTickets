@@ -2,6 +2,10 @@
 
 Sistema Web de Controle de Atendimento para um Laboratório de Análises Clínicas.
 
+##Vídeo de apresentação 
+
+https://github.com/user-attachments/assets/4c6283a0-a680-4c7c-bc40-ad14c8cae11d
+
 ## Descrição
 
 O **nassauTickets** é uma aplicação Web destinada ao gerenciamento do atendimento em um Laboratório de Análises Clínicas. O sistema organiza a emissão de senhas, a fila de atendimento, a chamada de clientes, o registro dos atendimentos e a consulta de informações gerenciais.
